@@ -1,0 +1,67 @@
+# Used by every blog: builds the articles whose day has come and puts them on GitHub Pages.
+name: Publish a blog
+on:
+  workflow_call:
+    inputs:
+      force:
+        description: Publish even when nothing changed since the last time
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      publish: ${{ steps.compare.outputs.publish }}
+      url: ${{ steps.compare.outputs.url }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { path: blog, persist-credentials: false }
+      - uses: actions/checkout@v7
+        with: { repository: myind-ai/blog-kit, ref: main, path: kit, persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: kit
+      - run: node kit/build.mjs blog --out "$PWD/_site"
+      - id: compare
+        name: Is there anything new to publish?
+        env:
+          FORCE: ${{ inputs.force || github.event_name != 'schedule' }}
+        run: node kit/compare.mjs _site
+      - if: steps.compare.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with: { path: _site, include-hidden-files: true }
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions: { pages: write, id-token: write }
+    environment:
+      name: github-pages
+      url: ${{ steps.go.outputs.page_url }}
+    steps:
+      - id: go
+        uses: actions/deploy-pages@v5
+  check:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with: { repository: myind-ai/blog-kit, ref: main, persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: Open every public page, then tell search engines about new ones
+        run: node check.mjs "${{ needs.build.outputs.url }}" --announce
+  keep-schedule-on:
+    # GitHub switches a schedule off after 60 days without activity in a public repository.
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions: { actions: write }
+    steps:
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/publish.yml/enable"

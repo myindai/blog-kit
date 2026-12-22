@@ -1,0 +1,11 @@
+{
+  "name": "blog-kit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Turns a folder of Markdown articles into a fast static blog, and publishes each article on its own date with GitHub Pages.",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test" },
+  "dependencies": { "marked": "18.4.4" }
+}
