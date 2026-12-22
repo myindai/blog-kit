@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v7
         with: { path: blog, persist-credentials: false }
       - uses: actions/checkout@v7
-        with: { repository: myind-ai/blog-kit, ref: main, path: kit, persist-credentials: false }
+        with: { repository: myindai/blog-kit, ref: main, path: kit, persist-credentials: false }
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
       - run: npm ci --ignore-scripts --no-audit --no-fund
@@ -52,7 +52,7 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v7
-        with: { repository: myind-ai/blog-kit, ref: main, persist-credentials: false }
+        with: { repository: myindai/blog-kit, ref: main, persist-credentials: false }
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
       - name: Open every public page, then tell search engines about new ones

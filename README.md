@@ -1,6 +1,6 @@
 # blog-kit
 
-Turns a folder of Markdown articles into a fast static blog on GitHub Pages, and publishes each article on its own day. It runs the Myind AI blogs listed at https://myind-ai.github.io.
+Turns a folder of Markdown articles into a fast static blog on GitHub Pages, and publishes each article on its own day. It runs the Myind AI blogs listed at https://myindai.github.io.
 
 - **One dependency** ([marked](https://marked.js.org)), no framework, no tracking.
 - **Daily and scheduled:** an article goes out when its `date` has come and `checked` is `true`. On a day with nothing new, nothing is published.
@@ -26,10 +26,10 @@ on:
 permissions: { contents: read, pages: write, id-token: write, actions: write }
 jobs:
   publish:
-    uses: myind-ai/blog-kit/.github/workflows/publish.yml@main
+    uses: myindai/blog-kit/.github/workflows/publish.yml@main
 ```
 
-In the repository settings, set Pages to deploy from GitHub Actions. [drishan-blog](https://github.com/myind-ai/drishan-blog) is a full example.
+In the repository settings, set Pages to deploy from GitHub Actions. [drishan-blog](https://github.com/myindai/drishan-blog) is a full example.
 
 ## On your computer
 
@@ -38,7 +38,7 @@ npm ci && npm test
 node build.mjs ../my-blog                 # what is public today, in ../my-blog/_site
 node build.mjs ../my-blog --date 2027-01-15
 node schedule.mjs ../blog-a ../blog-b     # give checked drafts the next free days, one a day in total
-node check.mjs https://myind-ai.github.io/drishan-blog/
+node check.mjs https://myindai.github.io/drishan-blog/
 ```
 
 MIT licence.
