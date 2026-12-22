@@ -41,6 +41,11 @@ test('a link to a waiting article is plain text until it is public', () => {
   build({ ...b, day: '2026-01-05' });
   assert.match(page(b, 'first/index.html'), /<a href="\/t\/later\/">the other one<\/a>/);
 });
+test('a link to a draft that is not in the public repository does not stop the build', () => {
+  const b = blog({ x: { body: `${filler} See [the draft](article:nope).\n\n## Sources\n\n- [A](https://a.example)` } });
+  build({ ...b, day: '2026-01-02' });
+  assert.match(page(b, 'x/index.html'), /See the draft\./);
+});
 test('pages carry what search engines need', () => {
   const b = blog({ one: {} });
   build({ ...b, day: '2026-01-02' });
@@ -56,7 +61,7 @@ test('pages carry what search engines need', () => {
   assert.doesNotMatch(h, /\{\{ASSETS\}\}|undefined/);
 });
 test('a broken article stops the build instead of going out', () => {
-  for (const [body, why] of [['short', /words/], [`${filler} <script>x</script>\n\n## Sources`, /HTML/], [`${filler} [x](article:nope)\n\n## Sources`, /unknown article/], [`${filler} [x](/a)\n\n## Sources`, /https/], [filler, /Sources/]]) {
+  for (const [body, why] of [['short', /words/], [`${filler} <script>x</script>\n\n## Sources`, /HTML/], [`${filler} [x](/a)\n\n## Sources`, /https/], [filler, /Sources/]]) {
     assert.throws(() => build({ ...blog({ x: { body } }), day: '2026-01-02' }), why);
   }
 });

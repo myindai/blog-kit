@@ -8,9 +8,8 @@ import { setup, hub, article, notFound, esc } from './design.mjs';
 
 export function build({ dir, out, day = today(), all = false }) {
   const { blog, articles } = read(dir);
-  const slugs = new Set(articles.map((a) => a.slug));
   const live = articles.filter((a) => all || isLive(a, day));
-  const bad = live.flatMap((a) => problems(a, slugs).map((p) => `${a.slug}: ${p}`));
+  const bad = live.flatMap((a) => problems(a).map((p) => `${a.slug}: ${p}`));
   if (bad.length) throw new Error(`These articles cannot be published:\n${bad.join('\n')}`);
 
   const root = blog.origin + blog.base;
@@ -21,7 +20,7 @@ export function build({ dir, out, day = today(), all = false }) {
   setup(blog, css, live.map((a) => a.slug));
 
   const md = new Marked({ renderer: {
-    // A link to an article that is not public yet stays plain text until its day comes.
+    // A link to an article that is not public yet (or still a draft elsewhere) stays plain text until its day comes.
     link({ href, tokens }) {
       const text = this.parser.parseInline(tokens);
       if (!href.startsWith('article:')) return `<a href="${esc(href)}">${text}</a>`;

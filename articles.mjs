@@ -26,7 +26,8 @@ export function read(dir) {
 
 export const isLive = (a, day) => a.checked === true && a.date <= day;
 
-// Rules a machine can check. Facts are checked by a reader, who then sets checked to true.
+// Rules a machine can check. slugs: all known articles, given when scheduling; the public build doesn't know the drafts.
+// Facts are checked by a reader, who then sets checked to true.
 export function problems(a, slugs) {
   const p = [];
   const words = a.body.split(/\s+/).length;
@@ -44,7 +45,7 @@ export function problems(a, slugs) {
   if (!/^## Sources/m.test(a.body)) p.push('has no Sources section');
   if (/\b(delve|seamless|game-changer|lorem ipsum)\b|\[FILL|TODO/i.test(a.body)) p.push('has filler words or an unfinished part');
   for (const m of a.body.matchAll(/\]\(([^)\s]+)\)/g)) {
-    if (m[1].startsWith('article:')) { if (!slugs.has(m[1].slice(8))) p.push(`links to an unknown article: ${m[1]}`); }
+    if (m[1].startsWith('article:')) { if (slugs && !slugs.has(m[1].slice(8))) p.push(`links to an unknown article: ${m[1]}`); }
     else if (!/^(https:\/\/|mailto:|#)/.test(m[1])) p.push(`link must start with https: ${m[1]}`);
   }
   return p;
