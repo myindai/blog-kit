@@ -22,7 +22,7 @@ test('an article that is not checked leaves the public folder', () => {
   assert.ok(fs.existsSync(path.join(a, 'drafts/x.md')) && !fs.existsSync(path.join(a, 'articles/x.md')));
 });
 test('a mistyped article link is caught before the article leaves drafts', () => {
-  const a = put([['drafts/x', '2026-01-09', true]]);
-  fs.appendFileSync(path.join(a, 'drafts/x.md'), '\nSee [this](article:typo).\n');
+  const a = put([['drafts/xy', '2026-01-09', true]]);
+  fs.appendFileSync(path.join(a, 'drafts/xy.md'), '\nSee [this](article:typo).\n');
   assert.match(schedule([a], '2026-01-02').moved.join(), /stays a draft: links to an unknown article/);
 });
